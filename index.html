@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Postal Union (UPU) - Global Tracking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            color: #1e3c72;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #1e3c72;
+            font-weight: 600;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: #d4af37;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #d4af37;
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            opacity: 0.9;
+        }
+
+        /* Tracking Section */
+        .tracking-container {
+            max-width: 800px;
+            margin: 0 auto 4rem;
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .tracking-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tracking-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .tracking-input:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1);
+        }
+
+        .track-btn {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+            color: #1e3c72;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+
+        .track-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .track-btn:active {
+            transform: translateY(0);
+        }
+
+        .format-hint {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+            justify-content: center;
+        }
+
+        .format-hint code {
+            background: #f0f0f0;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+
+        /* Tracking Result */
+        .tracking-result {
+            display: none;
+            margin-top: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            border-left: 5px solid #d4af37;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tracking-result.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-transit {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-delivered {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-exception {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #d4af37;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.3rem;
+            width: 12px;
+            height: 12px;
+            background: #d4af37;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #d4af37;
+        }
+
+        .timeline-item.active::before {
+            background: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.3);
+            width: 16px;
+            height: 16px;
+            left: -2.1rem;
+            top: 0.1rem;
+        }
+
+        .timeline-date {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .timeline-content {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+
+        .timeline-location {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Info Cards */
+        .info-section {
+            max-width: 1200px;
+            margin: 0 auto 4rem;
+            padding: 0 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+
+        .info-card h3 {
+            color: #1e3c72;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .info-card p, .info-card ul {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .info-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        /* Format Breakdown */
+        .format-breakdown {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 1rem;
+        }
+
+        .format-part {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+
+        .format-part.service {
+            border-left-color: #e74c3c;
+        }
+
+        .format-part.digits {
+            border-left-color: #3498db;
+        }
+
+        .format-part.country {
+            border-left-color: #2ecc71;
+        }
+
+        .part-label {
+            font-weight: 700;
+            min-width: 120px;
+            color: #1e3c72;
+        }
+
+        .part-example {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            background: #f0f0f0;
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            margin: 0 1rem;
+        }
+
+        .part-desc {
+            color: #666;
+            flex: 1;
+        }
+
+        /* Service Indicators Table */
+        .service-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .service-table th, .service-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .service-table th {
+            background: #1e3c72;
+            color: white;
+            font-weight: 600;
+        }
+
+        .service-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .service-code {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #d4af37;
+            font-size: 1.1rem;
+        }
+
+        /* Validator Tool */
+        .validator-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .validator-input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .validator-result {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .validator-result.valid {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .validator-result.invalid {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .validator-result.show {
+            display: block;
+        }
+
+        /* Country Codes */
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .country-item {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .country-item:hover {
+            border-color: #d4af37;
+            transform: scale(1.05);
+        }
+
+        .country-code {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 1.2rem;
+            display: block;
+        }
+
+        .country-name {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .disclaimer {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1rem;
+            }
+
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+
+            .tracking-box {
+                flex-direction: column;
+            }
+
+            .tracking-container {
+                padding: 1.5rem;
+            }
+
+            .format-part {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .result-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #d4af37;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Interactive Elements */
+        .interactive-demo {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .demo-input {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            padding: 1rem;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            margin: 1rem auto;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .demo-analysis {
+            display: none;
+            margin-top: 1.5rem;
+            text-align: left;
+        }
+
+        .demo-analysis.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .analysis-row {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .analysis-label {
+            font-weight: 600;
+            min-width: 150px;
+            color: #1e3c72;
+        }
+
+        .analysis-value {
+            flex: 1;
+            font-family: 'Courier New', monospace;
+        }
+
+        .analysis-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">📮</div>
+                <div class="logo-text">
+                    <h1>Universal Postal Union</h1>
+                    <p>Global Standards for International Mail</p>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#track">Track Package</a></li>
+                    <li><a href="#format">Format Guide</a></li>
+                    <li><a href="#validator">Validator</a></li>
+                    <li><a href="#about">About UPU</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2>🌍 Global Package Tracking</h2>
+        <p>Track international postal items using the UPU S10 standard. Recognized by 192 member countries worldwide.</p>
+    </section>
+
+    <!-- Main Tracking Section -->
+    <section class="tracking-container" id="track">
+        <h2 style="text-align: center; color: #1e3c72; margin-bottom: 1.5rem; font-size: 1.8rem;">
+            📦 Track Your International Mail
+        </h2>
+        
+        <div class="tracking-box">
+            <input type="text" 
+                   class="tracking-input" 
+                   id="trackingInput" 
+                   placeholder="Enter tracking number (e.g., RR123456789NG)"
+                   maxlength="13">
+            <button class="track-btn" onclick="trackPackage()">Track Now</button>
+        </div>
+        
+        <div class="format-hint">
+            <span>📋 Format:</span>
+            <code>2 Letters + 9 Digits + 2 Letters</code>
+            <span>(13 characters total)</span>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading" id="loadingState">
+            <div class="spinner"></div>
+            <p>Searching UPU Global Network...</p>
+        </div>
+
+        <!-- Tracking Result -->
+        <div class="tracking-result" id="trackingResult">
+            <div class="result-header">
+                <div class="result-title">
+                    📋 Tracking Number: <span id="resultNumber"></span>
+                </div>
+                <span class="status-badge status-transit" id="statusBadge">In Transit</span>
+            </div>
+            
+            <div class="timeline" id="trackingTimeline">
+                <!-- Timeline items will be inserted here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Format Guide Section -->
+    <section class="info-section" id="format">
+        <h2 class="section-title">📖 UPU S10 Standard Format</h2>
+        
+        <div class="cards-grid">
+            <!-- Format Structure Card -->
+            <div class="info-card" style="grid-column: 1 / -1;">
+                <div class="card-icon">🔢</div>
+                <h3>13-Character Identifier Structure</h3>
+                <p style="margin-bottom: 1rem;">The UPU S10 standard defines a universal format for tracking international postal items.</p>
+                
+                <div class="format-breakdown">
+                    <div class="format-part service">
+                        <span class="part-label">Service Type</span>
+                        <span class="part-example">RR</span>
+                        <span class="part-desc">First 2 letters indicate mail service (Registered, Express, Parcel, etc.)</span>
+                    </div>
+                    <div class="format-part digits">
+                        <span class="part-label">Unique ID</span>
+                        <span class="part-example">123456789</span>
+                        <span class="part-desc">9 digits: 8-digit serial number + 1 check digit for validation</span>
+                    </div>
+                    <div class="format-part country">
+                        <span class="part-label">Origin Country</span>
+                        <span class="part-example">NG</span>
+                        <span class="part-desc">Last 2 letters: ISO 3166-1 alpha-2 country code</span>
+                    </div>
+                </div>
+
+                <div class="interactive-demo">
+                    <h4 style="color: #1e3c72; margin-bottom: 1rem;">🔍 Interactive Format Analyzer</h4>
+                    <p>Enter a tracking number to see the breakdown:</p>
+                    <input type="text" 
+                           class="demo-input" 
+                           id="analyzerInput" 
+                           placeholder="RR123456789NG"
+                           maxlength="13"
+                           oninput="analyzeFormat(this.value)">
+                    
+                    <div class="demo-analysis" id="demoAnalysis">
+                        <div class="analysis-row" style="border-left-color: #e74c3c;">
+                            <span class="analysis-label">Service Indicator:</span>
+                            <span class="analysis-value" id="analysisService">RR</span>
+                            <span class="analysis-desc" id="analysisServiceDesc">Registered Mail</span>
+                        </div>
+                        <div class="analysis-row" style="border-left-color: #3498db;">
+                            <span class="analysis-label">Serial Number:</span>
+                            <span class="analysis-value" id="analysisSerial">12345678</span>
+                            <span class="analysis-desc">Unique item identifier</span>
+                        </div>
+                        <div class="analysis-row" style="border-left-color: #9b59b6;">
+                            <span class="analysis-label">Check Digit:</span>
+                            <span class="analysis-value" id="analysisCheck">9</span>
+                            <span class="analysis-desc">Validation digit</span>
+                        </div>
+                        <div class="analysis-row" style="border-left-color: #2ecc71;">
+                            <span class="analysis-label">Country Code:</span>
+                            <span class="analysis-value" id="analysisCountry">NG</span>
+                            <span class="analysis-desc" id="analysisCountryName">Nigeria</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Indicators Card -->
+            <div class="info-card">
+                <div class="card-icon">🏷️</div>
+                <h3>Service Indicators</h3>
+                <p>First two letters define the type of postal service:</p>
+                <table class="service-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Service Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="service-code">R*</td>
+                            <td>Registered Mail (R, RA-RZ)</td>
+                        </tr>
+                        <tr>
+                            <td class="service-code">E*</td>
+                            <td>Express Mail Service (EMS)</td>
+                        </tr>
+                        <tr>
+                            <td class="service-code">C*</td>
+                            <td>Parcel Post (Trackable)</td>
+                        </tr>
+                        <tr>
+                            <td class="service-code">L*</td>
+                            <td>Letter Post (Trackable)</td>
+                        </tr>
+                        <tr>
+                            <td class="service-code">H*</td>
+                            <td>E-Commerce Parcel</td>
+                        </tr>
+                        <tr>
+                            <td class="service-code">V*</td>
+                            <td>Insured Letter</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                    *Second letter varies by specific service type and country
+                </p>
+            </div>
+
+            <!-- Country Codes Card -->
+            <div class="info-card">
+                <div class="card-icon">🌍</div>
+                <h3>Common Country Codes</h3>
+                <p>Last two letters indicate origin country (ISO 3166-1):</p>
+                <div class="country-grid">
+                    <div class="country-item">
+                        <span class="country-code">NG</span>
+                        <span class="country-name">Nigeria</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">US</span>
+                        <span class="country-name">United States</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">GB</span>
+                        <span class="country-name">United Kingdom</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">CN</span>
+                        <span class="country-name">China</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">DE</span>
+                        <span class="country-name">Germany</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">FR</span>
+                        <span class="country-name">France</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">JP</span>
+                        <span class="country-name">Japan</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">IN</span>
+                        <span class="country-name">India</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">BR</span>
+                        <span class="country-name">Brazil</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">CA</span>
+                        <span class="country-name">Canada</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">AU</span>
+                        <span class="country-name">Australia</span>
+                    </div>
+                    <div class="country-item">
+                        <span class="country-code">RU</span>
+                        <span class="country-name">Russia</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works Card -->
+            <div class="info-card" style="grid-column: 1 / -1;">
+                <div class="card-icon">⚙️</div>
+                <h3>How UPU Tracking Works</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                    <div style="text-align: center; padding: 1rem;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">1️⃣</div>
+                        <h4 style="color: #1e3c72; margin-bottom: 0.5rem;">Posting</h4>
+                        <p style="font-size: 0.9rem;">Item is posted at origin post office and assigned unique S10 identifier</p>
+                    </div>
+                    <div style="text-align: center; padding: 1rem;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">2️⃣</div>
+                        <h4 style="color: #1e3c72; margin-bottom: 0.5rem;">Processing</h4>
+                        <p style="font-size: 0.9rem;">Scanned at each facility, data entered into UPU Global Track and Trace system</p>
+                    </div>
+                    <div style="text-align: center; padding: 1rem;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">3️⃣</div>
+                        <h4 style="color: #1e3c72; margin-bottom: 0.5rem;">Transit</h4>
+                        <p style="font-size: 0.9rem;">Information shared electronically between postal operators across borders</p>
+                    </div>
+                    <div style="text-align: center; padding: 1rem;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">4️⃣</div>
+                        <h4 style="color: #1e3c72; margin-bottom: 0.5rem;">Delivery</h4>
+                        <p style="font-size: 0.9rem;">Final scan by destination country's postal system confirms delivery</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Validator Section -->
+    <section class="info-section" id="validator">
+        <div class="validator-section">
+            <h2 style="color: #1e3c72; margin-bottom: 1rem;">✅ UPU Tracking Number Validator</h2>
+            <p style="color: #666; margin-bottom: 1.5rem;">Verify if a tracking number follows the UPU S10 standard format.</p>
+            
+            <div class="validator-input-group">
+                <input type="text" 
+                       class="tracking-input" 
+                       id="validatorInput" 
+                       placeholder="Enter number to validate (e.g., EE123456789US)"
+                       maxlength="13"
+                       style="text-transform: uppercase;">
+                <button class="track-btn" onclick="validateNumber()">Validate</button>
+            </div>
+            
+            <div class="validator-result" id="validatorResult">
+                <strong id="validatorMessage"></strong>
+                <div id="validatorDetails" style="margin-top: 0.5rem; font-size: 0.9rem;"></div>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 10px;">
+                <h4 style="color: #1e3c72; margin-bottom: 1rem;">Validation Rules:</h4>
+                <ul style="list-style: none; color: #555;">
+                    <li style="padding: 0.3rem 0;">✓ Exactly 13 characters long</li>
+                    <li style="padding: 0.3rem 0;">✓ Starts with 2 letters (A-Z)</li>
+                    <li style="padding: 0.3rem 0;">✓ Followed by 9 digits (0-9)</li>
+                    <li style="padding: 0.3rem 0;">✓ Ends with 2 letters (ISO country code)</li>
+                    <li style="padding: 0.3rem 0;">✓ 9th digit is a valid check digit (calculated using MOD 11)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="info-section" id="about">
+        <div class="info-card" style="background: rgba(255,255,255,0.95);">
+            <div class="card-icon">📚</div>
+            <h3>About the Universal Postal Union</h3>
+            <p style="margin-bottom: 1rem; line-height: 1.8;">
+                The <strong>Universal Postal Union (UPU)</strong>, established in 1874, is a specialized agency of the United Nations that coordinates postal policies among its 192 member countries. The UPU sets the standards for international mail exchange, including the S10 standard for tracking numbers.
+            </p>
+            
+            <h4 style="color: #1e3c72; margin: 1.5rem 0 1rem;">Key Facts:</h4>
+            <ul>
+                <li>Founded: October 9, 1874 (Treaty of Bern)</li>
+                <li>Headquarters: Bern, Switzerland</li>
+                <li>Member Countries: 192 (including virtually all UN member states)</li>
+                <li>S10 Standard: Introduced April 18, 1996 (current version 12)</li>
+            </ul>
+
+            <h4 style="color: #1e3c72; margin: 1.5rem 0 1rem;">⚠️ Important Notes:</h4>
+            <ul style="background: #fff3cd; padding: 1rem; border-radius: 10px; border-left: 4px solid #ffc107;">
+                <li>Not all mail types are trackable (ordinary letters may not have tracking)</li>
+                <li>Tracking updates may stop or delay when parcels are in transit between countries</li>
+                <li>Final delivery tracking depends on the destination country's postal system capabilities</li>
+                <li>The UPU itself does not deliver mail; it sets standards for member postal operators</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">📮 Universal Postal Union</p>
+            <p>Weltpoststrasse 4, 3000 Bern 15, Switzerland</p>
+            
+            <div class="disclaimer">
+                <strong>Disclaimer:</strong> This is an educational demonstration of the UPU S10 tracking standard. 
+                The UPU itself does not provide direct consumer tracking services. For actual package tracking, 
+                please contact your local postal operator or the origin/destination country's postal service. 
+                Tracking information shown in demonstrations is simulated for illustrative purposes.
+            </div>
+            
+            <p style="margin-top: 1.5rem; font-size: 0.9rem; opacity: 0.8;">
+                © 2024 Universal Postal Union Standards Demonstration. S10 Standard Version 12.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Country codes database
+        const countryCodes = {
+            'NG': 'Nigeria', 'US': 'United States', 'GB': 'United Kingdom',
+            'CN': 'China', 'DE': 'Germany', 'FR': 'France', 'JP': 'Japan',
+            'IN': 'India', 'BR': 'Brazil', 'CA': 'Canada', 'AU': 'Australia',
+            'RU': 'Russia', 'IT': 'Italy', 'ES': 'Spain', 'NL': 'Netherlands',
+            'CH': 'Switzerland', 'SE': 'Sweden', 'BE': 'Belgium', 'MX': 'Mexico',
+            'AR': 'Argentina', 'ZA': 'South Africa', 'EG': 'Egypt', 'TR': 'Turkey',
+            'SA': 'Saudi Arabia', 'AE': 'UAE', 'SG': 'Singapore', 'MY': 'Malaysia',
+            'TH': 'Thailand', 'ID': 'Indonesia', 'PH': 'Philippines', 'VN': 'Vietnam',
+            'KR': 'South Korea', 'NZ': 'New Zealand', 'IE': 'Ireland', 'AT': 'Austria',
+            'PL': 'Poland', 'PT': 'Portugal', 'GR': 'Greece', 'DK': 'Denmark',
+            'FI': 'Finland', 'NO': 'Norway', 'CZ': 'Czech Republic', 'HU': 'Hungary',
+            'RO': 'Romania', 'BG': 'Bulgaria', 'HR': 'Croatia', 'SI': 'Slovenia',
+            'SK': 'Slovakia', 'LT': 'Lithuania', 'LV': 'Latvia', 'EE': 'Estonia',
+            'UA': 'Ukraine', 'BY': 'Belarus', 'MD': 'Moldova', 'GE': 'Georgia',
+            'AM': 'Armenia', 'AZ': 'Azerbaijan', 'KZ': 'Kazakhstan', 'UZ': 'Uzbekistan',
+            'PK': 'Pakistan', 'BD': 'Bangladesh', 'LK': 'Sri Lanka', 'NP': 'Nepal',
+            'MM': 'Myanmar', 'KH': 'Cambodia', 'LA': 'Laos', 'MN': 'Mongolia',
+            'KP': 'North Korea', 'IQ': 'Iraq', 'IR': 'Iran', 'SY': 'Syria',
+            'JO': 'Jordan', 'LB': 'Lebanon', 'IL': 'Israel', 'PS': 'Palestine',
+            'QA': 'Qatar', 'BH': 'Bahrain', 'KW': 'Kuwait', 'OM': 'Oman',
+            'YE': 'Yemen', 'ET': 'Ethiopia', 'KE': 'Kenya', 'TZ': 'Tanzania',
+            'UG': 'Uganda', 'RW': 'Rwanda', 'BI': 'Burundi', 'MW': 'Malawi',
+            'MZ': 'Mozambique', 'ZM': 'Zambia', 'ZW': 'Zimbabwe', 'BW': 'Botswana',
+            'NA': 'Namibia', 'AO': 'Angola', 'CD': 'DR Congo', 'CG': 'Congo',
+            'GA': 'Gabon', 'GQ': 'Equatorial Guinea', 'CM': 'Cameroon', 'CF': 'Central African Rep.',
+            'TD': 'Chad', 'NE': 'Niger', 'ML': 'Mali', 'BF': 'Burkina Faso',
+            'SN': 'Senegal', 'GM': 'Gambia', 'GW': 'Guinea-Bissau', 'GN': 'Guinea',
+            'SL': 'Sierra Leone', 'LR': 'Liberia', 'CI': 'Ivory Coast', 'GH': 'Ghana',
+            'TG': 'Togo', 'BJ': 'Benin', 'MA': 'Morocco', 'DZ': 'Algeria',
+            'TN': 'Tunisia', 'LY': 'Libya', 'SD': 'Sudan', 'SS': 'South Sudan',
+            'MR': 'Mauritania', 'EH': 'Western Sahara', 'IS': 'Iceland', 'MT': 'Malta',
+            'CY': 'Cyprus', 'LU': 'Luxembourg', 'MC': 'Monaco', 'LI': 'Liechtenstein',
+            'SM': 'San Marino', 'VA': 'Vatican City', 'AD': 'Andorra', 'GI': 'Gibraltar',
+            'FO': 'Faroe Islands', 'GL': 'Greenland', 'SJ': 'Svalbard', 'AX': 'Åland Islands',
+            'GF': 'French Guiana', 'GP': 'Guadeloupe', 'MQ': 'Martinique', 'RE': 'Réunion',
+            'YT': 'Mayotte', 'NC': 'New Caledonia', 'PF': 'French Polynesia', 'WF': 'Wallis and Futuna',
+            'CK': 'Cook Islands', 'NU': 'Niue', 'TK': 'Tokelau', 'PM': 'Saint Pierre and Miquelon',
+            'BL': 'Saint Barthélemy', 'MF': 'Saint Martin', 'SX': 'Sint Maarten', 'BQ': 'Caribbean Netherlands',
+            'AW': 'Aruba', 'CW': 'Curaçao', 'KY': 'Cayman Islands', 'BM': 'Bermuda',
+            'VG': 'British Virgin Islands', 'TC': 'Turks and Caicos', 'AI': 'Anguilla', 'MS': 'Montserrat',
+            'JE': 'Jersey', 'GG': 'Guernsey', 'IM': 'Isle of Man', 'SH': 'Saint Helena',
+            'FK': 'Falkland Islands', 'GS': 'South Georgia', 'IO': 'British Indian Ocean Territory',
+            'PN': 'Pitcairn Islands', 'CC': 'Cocos Islands', 'CX': 'Christmas Island', 'NF': 'Norfolk Island',
+            'HM': 'Heard Island and McDonald Islands', 'AS': 'American Samoa', 'GU': 'Guam',
+            'MP': 'Northern Mariana Islands', 'PR': 'Puerto Rico', 'VI': 'U.S. Virgin Islands',
+            'UM': 'U.S. Minor Outlying Islands', 'WS': 'Samoa', 'TO': 'Tonga', 'FJ': 'Fiji',
+            'KI': 'Kiribati', 'NR': 'Nauru', 'TV': 'Tuvalu', 'SB': 'Solomon Islands',
+            'VU': 'Vanuatu', 'PG': 'Papua New Guinea', 'PW': 'Palau', 'FM': 'Micronesia',
+            'MH': 'Marshall Islands', 'NR': 'Nauru', 'CL': 'Chile', 'CO': 'Colombia',
+            'VE': 'Venezuela', 'GY': 'Guyana', 'SR': 'Suriname', 'EC': 'Ecuador',
+            'PE': 'Peru', 'BO': 'Bolivia', 'PY': 'Paraguay', 'UY': 'Uruguay'
+        };
+
+        // Service indicator descriptions
+        const serviceIndicators = {
+            'R': 'Registered Mail', 'E': 'Express Mail (EMS)',
+            'C': 'Parcel Post', 'L': 'Letter Post',
+            'H': 'E-Commerce Parcel', 'V': 'Insured Letter',
+            'A': 'Uninsured Mail', 'U': 'Untracked Item'
+        };
+
+        // Calculate check digit according to UPU S10 standard (MOD 11)
+        function calculateCheckDigit(serial) {
+            const weights = [8, 6, 4, 2, 3, 5, 9, 7];
+            let sum = 0;
+            for (let i = 0; i < 8; i++) {
+                sum += parseInt(serial[i]) * weights[i];
+            }
+            const remainder = sum % 11;
+            const checkDigit = 11 - remainder;
+            if (checkDigit === 10) return 0;
+            if (checkDigit === 11) return 5;
+            return checkDigit;
+        }
+
+        // Validate S10 format
+        function validateS10(number) {
+            const clean = number.toUpperCase().replace(/\s/g, '');
+            
+            if (clean.length !== 13) return { valid: false, reason: 'Must be exactly 13 characters' };
+            
+            const pattern = /^[A-Z]{2}\d{9}[A-Z]{2}$/;
+            if (!pattern.test(clean)) return { valid: false, reason: 'Format must be 2 letters + 9 digits + 2 letters' };
+            
+            const service = clean.substring(0, 2);
+            const serial = clean.substring(2, 10);
+            const providedCheck = parseInt(clean.substring(10, 11));
+            const country = clean.substring(11, 13);
+            
+            // Validate check digit
+            const calculatedCheck = calculateCheckDigit(serial.substring(0, 8));
+            if (providedCheck !== calculatedCheck) {
+                return { valid: false, reason: `Invalid check digit. Should be ${calculatedCheck}` };
+            }
+            
+            // Check country code
+            const countryName = countryCodes[country] || 'Unknown Country';
+            
+            // Determine service type
+            const serviceType = serviceIndicators[service[0]] || 'Unknown Service';
+            
+            return {
+                valid: true,
+                service: service,
+                serviceType: serviceType,
+                serial: serial,
+                checkDigit: providedCheck,
+                country: country,
+                countryName: countryName
+            };
+        }
+
+        // Track package function
+        function trackPackage() {
+            const input = document.getElementById('trackingInput');
+            const number = input.value.trim().toUpperCase();
+            
+            if (!number) {
+                alert('Please enter a tracking number');
+                return;
+            }
+            
+            const validation = validateS10(number);
+            
+            if (!validation.valid) {
+                alert('Invalid tracking number: ' + validation.reason);
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loadingState').classList.add('show');
+            document.getElementById('trackingResult').classList.remove('show');
+            
+            // Simulate API call
+            setTimeout(() => {
+                document.getElementById('loadingState').classList.remove('show');
+                displayTrackingResult(number, validation);
+            }, 1500);
+        }
+
+        // Display tracking result
+        function displayTrackingResult(number, validation) {
+            const resultDiv = document.getElementById('trackingResult');
+            const resultNumber = document.getElementById('resultNumber');
+            const statusBadge = document.getElementById('statusBadge');
+            const timeline = document.getElementById('trackingTimeline');
+            
+            resultNumber.textContent = number;
+            
+            // Generate simulated tracking events based on country and service
+            const events = generateTrackingEvents(validation);
+            
+            // Determine status based on events
+            const lastEvent = events[0];
+            if (lastEvent.status.includes('Delivered')) {
+                statusBadge.className = 'status-badge status-delivered';
+                statusBadge.textContent = 'Delivered';
+            } else if (lastEvent.status.includes('Exception') || lastEvent.status.includes('Failed')) {
+                statusBadge.className = 'status-badge status-exception';
+                statusBadge.textContent = 'Exception';
+            } else {
+                statusBadge.className = 'status-badge status-transit';
+                statusBadge.textContent = 'In Transit';
+            }
+            
+            // Build timeline HTML
+            timeline.innerHTML = events.map((event, index) => `
+                <div class="timeline-item ${index === 0 ? 'active' : ''}">
+                    <div class="timeline-date">${event.date} ${event.time}</div>
+                    <div class="timeline-content">${event.status}</div>
+                    <div class="timeline-location">📍 ${event.location}</div>
+                </div>
+            `).join('');
+            
+            resultDiv.classList.add('show');
+        }
+
+        // Generate simulated tracking events
+        function generateTrackingEvents(validation) {
+            const now = new Date();
+            const events = [];
+            
+            // Origin country events
+            const originCountry = validation.countryName;
+            const destCountry = 'United States'; // Simulated destination
+            
+            // Event 1: Posted (3 days ago)
+            const postDate = new Date(now);
+            postDate.setDate(postDate.getDate() - 3);
+            events.push({
+                date: postDate.toLocaleDateString(),
+                time: '09:30',
+                status: 'Item posted at post office',
+                location: `${validation.serviceType} Center, ${originCountry}`
+            });
+            
+            // Event 2: Processing (2 days ago)
+            const processDate = new Date(now);
+            processDate.setDate(processDate.getDate() - 2);
+            events.push({
+                date: processDate.toLocaleDateString(),
+                time: '14:15',
+                status: 'Item processed at sorting center',
+                location: `International Exchange Office, ${originCountry}`
+            });
+            
+            // Event 3: Dispatched (1 day ago)
+            const dispatchDate = new Date(now);
+            dispatchDate.setDate(dispatchDate.getDate() - 1);
+            events.push({
+                date: dispatchDate.toLocaleDateString(),
+                time: '22:45',
+                status: 'Item dispatched to destination country',
+                location: `Export Office, ${originCountry}`
+            });
+            
+            // Event 4: In transit (current)
+            events.push({
+                date: now.toLocaleDateString(),
+                time: '08:20',
+                status: 'Item in transit to destination',
+                location: 'International Transport Network'
+            });
+            
+            return events;
+        }
+
+        // Analyze format in real-time
+        function analyzeFormat(value) {
+            const analysis = document.getElementById('demoAnalysis');
+            
+            if (value.length < 2) {
+                analysis.classList.remove('show');
+                return;
+            }
+            
+            const clean = value.toUpperCase().replace(/\s/g, '');
+            
+            // Service indicator
+            const service = clean.substring(0, 2);
+            const serviceType = serviceIndicators[service[0]] || (service ? 'Custom Service' : 'Unknown');
+            document.getElementById('analysisService').textContent = service || '--';
+            document.getElementById('analysisServiceDesc').textContent = serviceType;
+            
+            // Serial number (first 8 digits)
+            const serialPart = clean.substring(2, 10);
+            const serial = serialPart.substring(0, 8);
+            document.getElementById('analysisSerial').textContent = serial || '--------';
+            
+            // Check digit
+            const checkDigit = serialPart.substring(8, 9) || '-';
+            document.getElementById('analysisCheck').textContent = checkDigit;
+            
+            // Country code
+            const country = clean.substring(10, 13);
+            const countryName = countryCodes[country] || (country.length === 2 ? 'Unknown Code' : '--');
+            document.getElementById('analysisCountry').textContent = country || '--';
+            document.getElementById('analysisCountryName').textContent = countryName;
+            
+            analysis.classList.add('show');
+        }
+
+        // Validate number button
+        function validateNumber() {
+            const input = document.getElementById('validatorInput');
+            const result = document.getElementById('validatorResult');
+            const message = document.getElementById('validatorMessage');
+            const details = document.getElementById('validatorDetails');
+            
+            const number = input.value.trim();
+            
+            if (!number) {
+                result.className = 'validator-result invalid show';
+                message.textContent = '⚠️ Please enter a tracking number';
+                details.textContent = '';
+                return;
+            }
+            
+            const validation = validateS10(number);
+            
+            if (validation.valid) {
+                result.className = 'validator-result valid show';
+                message.textContent = '✅ Valid UPU S10 Tracking Number';
+                details.innerHTML = `
+                    <strong>Service:</strong> ${validation.service} (${validation.serviceType})<br>
+                    <strong>Serial Number:</strong> ${validation.serial}<br>
+                    <strong>Check Digit:</strong> ${validation.checkDigit} (Valid)<br>
+                    <strong>Origin Country:</strong> ${validation.country} (${validation.countryName})
+                `;
+            } else {
+                result.className = 'validator-result invalid show';
+                message.textContent = '❌ Invalid Format';
+                details.textContent = validation.reason;
+            }
+        }
+
+        // Enter key support
+        document.getElementById('trackingInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') trackPackage();
+        });
+
+        document.getElementById('validatorInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') validateNumber();
+        });
+
+        // Auto-format input (add spaces for readability)
+        document.getElementById('trackingInput').addEventListener('input', function(e) {
+            let value = e.target.value.toUpperCase().replace(/\s/g, '');
+            if (value.length > 2 && value.length <= 11) {
+                value = value.substring(0, 2) + ' ' + value.substring(2);
+            } else if (value.length > 11) {
+                value = value.substring(0, 2) + ' ' + value.substring(2, 11) + ' ' + value.substring(11);
+            }
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>

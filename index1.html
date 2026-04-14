@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPU Admin Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1e3c72; --primary-light: #2a5298; --accent: #d4af37;
+            --success: #28a745; --danger: #dc3545; --light: #f8f9fa;
+            --white: #ffffff; --gray: #6c757d; --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            min-height: 100vh; color: #333;
+        }
+        /* Login */
+        .login-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            display: flex; align-items: center; justify-content: center; z-index: 10000;
+            padding: 20px;
+        }
+        .login-box {
+            background: var(--white); border-radius: 20px; padding: 40px 30px;
+            width: 100%; max-width: 400px; box-shadow: var(--shadow); text-align: center;
+        }
+        .login-logo { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent) 0%, #f4d03f 100%); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+        .login-box h1 { color: var(--primary); font-size: 24px; margin-bottom: 8px; }
+        .login-box p { color: var(--gray); font-size: 14px; margin-bottom: 30px; }
+        .input-field {
+            width: 100%; padding: 14px 16px; border: 2px solid #e9ecef; border-radius: 12px;
+            font-size: 16px; margin-bottom: 20px; transition: all 0.3s;
+        }
+        .input-field:focus { outline: none; border-color: var(--primary); }
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+            background: linear-gradient(135deg, var(--accent) 0%, #f4d03f 100%);
+            color: var(--primary);
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .error-message { color: var(--danger); font-size: 14px; margin-top: 15px; display: none; }
+
+        /* Dashboard */
+        .dashboard { display: none; min-height: 100vh; }
+        .dashboard.active { display: block; }
+
+        /* Mobile Header */
+        .mobile-header {
+            background: var(--white); padding: 15px 20px; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100;
+        }
+        .menu-toggle { width: 40px; height: 40px; border: none; background: #f0f0f0; border-radius: 10px; font-size: 20px; cursor: pointer; }
+        .mobile-title { font-size: 18px; font-weight: 700; color: var(--primary); }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed; top: 0; left: -100%; width: 80%; max-width: 300px;
+            height: 100vh; background: var(--primary); z-index: 1000;
+            transition: left 0.3s ease; overflow-y: auto;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+        .sidebar-overlay.show { display: block; }
+        .sidebar-header { padding: 30px 20px; background: rgba(0,0,0,0.2); text-align: center; }
+        .sidebar-avatar { width: 70px; height: 70px; background: linear-gradient(135deg, var(--accent) 0%, #f4d03f 100%); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+        .sidebar-name { color: var(--white); font-size: 18px; font-weight: 600; }
+        .sidebar-role { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 5px; }
+        .nav-menu { list-style: none; padding: 20px 0; }
+        .nav-item { margin: 5px 15px; }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px; padding: 15px 20px;
+            color: rgba(255,255,255,0.8); text-decoration: none; border-radius: 12px;
+            transition: all 0.3s; font-size: 15px; cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.15); color: var(--white); }
+        .nav-link span { font-size: 20px; }
+
+        /* Main Content */
+        .main-content { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        @media (min-width: 1024px) {
+            .mobile-header { display: none; }
+            .sidebar { position: fixed; left: 0; width: 280px; height: 100vh; }
+            .sidebar-overlay { display: none !important; }
+            .main-content { margin-left: 280px; padding: 30px; }
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 25px;
+        }
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+        .stat-card {
+            background: var(--white); border-radius: 16px; padding: 20px;
+            box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
+        }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .stat-icon.blue { background: #e3f2fd; } .stat-icon.green { background: #e8f5e9; }
+        .stat-icon.orange { background: #fff3e0; } .stat-icon.purple { background: #f3e5f5; }
+        .stat-info h3 { font-size: 12px; color: var(--gray); margin-bottom: 4px; }
+        .stat-info p { font-size: 24px; font-weight: 700; color: var(--primary); }
+
+        /* Action Bar */
+        .action-bar { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .btn-action {
+            flex: 1; min-width: 140px; padding: 14px 20px; background: var(--white);
+            border: 2px solid var(--primary); color: var(--primary); border-radius: 12px;
+            font-weight: 600; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; gap: 8px; font-size: 14px; transition: all 0.3s;
+        }
+        .btn-action:hover { background: var(--primary); color: var(--white); }
+        .btn-action.primary { background: linear-gradient(135deg, var(--accent) 0%, #f4d03f 100%); border: none; color: var(--primary); }
+
+        /* Cards */
+        .card { background: var(--white); border-radius: 20px; padding: 25px; margin-bottom: 25px; box-shadow: var(--shadow); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+        .card-title { font-size: 20px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+
+        /* Forms */
+        .form-section { margin-bottom: 30px; }
+        .section-label {
+            font-size: 14px; font-weight: 700; color: var(--primary); text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 20px; padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent); display: flex; align-items: center; gap: 8px;
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 768px) { .form-grid { grid-template-columns: repeat(2, 1fr); } .form-grid .full-width { grid-column: 1 / -1; } }
+        @media (min-width: 1024px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 8px; }
+        .form-group label .required { color: var(--danger); margin-left: 4px; }
+        .form-control {
+            padding: 14px 16px; border: 2px solid #e9ecef; border-radius: 12px;
+            font-size: 16px; transition: all 0.3s; width: 100%;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1); }
+        select.form-control { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+        textarea.form-control { min-height: 100px; resize: vertical; }
+
+        /* Tracking Result */
+        .tracking-result {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px; padding: 25px; margin-top: 25px;
+            border-left: 5px solid var(--accent);
+        }
+        .tracking-number-display {
+            font-family: 'Courier New', monospace; font-size: 28px; font-weight: 700;
+            color: var(--primary); text-align: center; margin-bottom: 20px;
+            letter-spacing: 2px; word-break: break-all;
+        }
+        @media (max-width: 480px) { .tracking-number-display { font-size: 22px; } }
+        .tracking-meta { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 20px; }
+        .meta-tag {
+            background: var(--white); padding: 8px 16px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+        }
+        .action-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .btn-icon {
+            padding: 12px 20px; border: none; border-radius: 12px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 8px;
+            font-size: 14px; transition: all 0.3s;
+        }
+        .btn-icon.copy { background: #e3f2fd; color: #1976d2; }
+        .btn-icon.share { background: #e8f5e9; color: #388e3c; }
+        .btn-icon.qr { background: #f3e5f5; color: #7b1fa2; }
+        .btn-icon:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+        /* Shipment Details */
+        .shipment-details { background: var(--white); border-radius: 16px; padding: 20px; margin-top: 20px; }
+        .detail-section { margin-bottom: 25px; }
+        .detail-section:last-child { margin-bottom: 0; }
+        .detail-title { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .detail-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media (min-width: 768px) { .detail-grid { grid-template-columns: repeat(2, 1fr); } }
+        .detail-item { background: var(--light); padding: 15px; border-radius: 12px; }
+        .detail-item.full-width { grid-column: 1 / -1; }
+        .detail-label { font-size: 12px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .detail-value { font-size: 15px; font-weight: 600; color: #333; word-break: break-word; }
+
+        /* Tracking List */
+        .tracking-list { display: flex; flex-direction: column; gap: 15px; }
+        .tracking-item {
+            background: var(--white); border-radius: 16px; padding: 20px;
+            border-left: 4px solid var(--accent); box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+        .tracking-item:hover { transform: translateX(5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .tracking-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .tracking-id { font-family: 'Courier New', monospace; font-size: 18px; font-weight: 700; color: var(--primary); }
+        .tracking-status { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-transit { background: #fff3cd; color: #856404; }
+        .tracking-route { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 14px; color: var(--gray); flex-wrap: wrap; }
+        .route-arrow { color: var(--accent); }
+        .tracking-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 13px; }
+        @media (min-width: 768px) { .tracking-info-grid { grid-template-columns: repeat(4, 1fr); } }
+        .info-item { display: flex; flex-direction: column; }
+        .info-label { color: var(--gray); font-size: 11px; text-transform: uppercase; }
+        .info-value { font-weight: 600; color: #333; }
+        .tracking-actions { display: flex; gap: 8px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e9ecef; }
+        .btn-small { padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.3s; }
+        .btn-small.edit { background: #e3f2fd; color: #1976d2; }
+        .btn-small.delete { background: #ffebee; color: #c62828; }
+        .btn-small.view { background: #f3e5f5; color: #7b1fa2; }
+
+        /* Search */
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-input { flex: 1; min-width: 200px; }
+        .filter-select { width: 100%; }
+        @media (min-width: 768px) { .filter-select { width: 150px; } }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000; display: none;
+            align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--white); border-radius: 20px; width: 100%;
+            max-width: 600px; max-height: 90vh; overflow-y: auto;
+            animation: modalSlide 0.3s ease;
+        }
+        @keyframes modalSlide { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 25px; border-bottom: 1px solid #e9ecef; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 20px; font-weight: 700; color: var(--primary); }
+        .modal-close { width: 36px; height: 36px; border: none; background: #f0f0f0; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: var(--danger); color: var(--white); }
+        .modal-body { padding: 25px; }
+        .modal-footer { padding: 20px 25px; border-top: 1px solid #e9ecef; display: flex; gap: 10px; justify-content: flex-end; }
+        .btn-modal { padding: 12px 24px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; }
+        .btn-modal.secondary { background: #e9ecef; color: #333; }
+        .btn-modal.primary { background: linear-gradient(135deg, var(--accent) 0%, #f4d03f 100%); color: var(--primary); }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: #333; color: var(--white); padding: 16px 24px; border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px;
+            z-index: 3000; opacity: 0; transition: all 0.3s; max-width: 90%; width: max-content;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
+        .empty-icon { font-size: 64px; margin-bottom: 20px; opacity: 0.5; }
+        .empty-text { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+
+        /* Batch Options */
+        .batch-options { background: var(--light); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+        .option-row { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+        .option-row label { font-weight: 600; color: #333; min-width: 120px; }
+        .range-input { flex: 1; min-width: 150px; }
+        .range-value { min-width: 40px; text-align: center; font-weight: 700; color: var(--primary); }
+
+        /* Content Sections */
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* QR Placeholder */
+        .qr-placeholder { width: 200px; height: 200px; background: #f0f0f0; border-radius: 16px; margin: 20px auto; display: flex; align-items: center; justify-content: center; font-size: 80px; }
+
+        /* Timeline */
+        .timeline { position: relative; padding-left: 30px; }
+        .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+        .timeline-item { position: relative; padding-bottom: 20px; }
+        .timeline-item::before { content: ''; position: absolute; left: -26px; top: 4px; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; border: 3px solid var(--white); box-shadow: 0 0 0 2px var(--accent); }
+        .timeline-item.active::before { background: var(--primary); box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.3); }
+        .timeline-date { font-size: 12px; color: var(--gray); margin-bottom: 4px; }
+        .timeline-content { font-weight: 600; color: #333; }
+        .timeline-location { font-size: 13px; color: var(--gray); }
+    </style>
+</head>
+<body>
+    <!-- Login -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <div class="login-logo">👑</div>
+            <h1>UPU Admin Portal</h1>
+            <p>Universal Postal Union Tracking System</p>
+            <input type="password" class="input-field" id="adminPassword" placeholder="Enter password">
+            <button class="btn" onclick="login()">🔐 Access Dashboard</button>
+            <div class="error-message" id="loginError">Invalid password. Try: UPUadmin2024</div>
+            <p style="margin-top: 20px; font-size: 12px; color: var(--gray);">Default: <code>UPUadmin2024</code></p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <header class="mobile-header">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <div class="mobile-title">🌍 UPU Dashboard</div>
+            <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent) 0%, #f4d03f 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">👤</div>
+        </header>
+
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-avatar">👑</div>
+                <div class="sidebar-name">System Owner</div>
+                <div class="sidebar-role">UPU Administrator</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a class="nav-link active" onclick="showSection('create', this)"><span>⚡</span> Create Shipment</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showSection('batch', this)"><span>📦</span> Batch Create</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showSection('shipments', this)"><span>🚚</span> All Shipments</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showSection('tracking', this)"><span>🔍</span> Track Package</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showSection('analytics', this)"><span>📊</span> Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="logout()"><span>🚪</span> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon blue">📮</div><div class="stat-info"><h3>Total Shipments</h3><p id="statTotal">0</p></div></div>
+                <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><h3>Active Today</h3><p id="statToday">0</p></div></div>
+                <div class="stat-card"><div class="stat-icon orange">🌐</div><div class="stat-info"><h3>Countries</h3><p>192</p></div></div>
+                <div class="stat-card"><div class="stat-icon purple">⚡</div><div class="stat-info"><h3>In Transit</h3><p id="statTransit">0</p></div></div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="btn-action primary" onclick="showSection('create')"><span>+</span> New Shipment</button>
+                <button class="btn-action" onclick="exportData()"><span>📥</span> Export</button>
+                <button class="btn-action" onclick="showSection('tracking')"><span>🔍</span> Quick Track</button>
+            </div>
+
+            <!-- CREATE SHIPMENT -->
+            <section class="content-section active" id="create">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">⚡ Create New Shipment</h2></div>
+                    <form id="shipmentForm" onsubmit="event.preventDefault(); createShipment();">
+                        <!-- Sender -->
+                        <div class="form-section">
+                            <div class="section-label">📤 Sender Details</div>
+                            <div class="form-grid">
+                                <div class="form-group full-width"><label>Full Name <span class="required">*</span></label><input type="text" class="form-control" id="senderName" required placeholder="John Doe"></div>
+                                <div class="form-group full-width"><label>Street Address <span class="required">*</span></label><input type="text" class="form-control" id="senderStreet" required placeholder="123 Main Street"></div>
+                                <div class="form-group"><label>City <span class="required">*</span></label><input type="text" class="form-control" id="senderCity" required placeholder="Lagos"></div>
+                                <div class="form-group"><label>State/Province <span class="required">*</span></label><input type="text" class="form-control" id="senderState" required placeholder="Lagos State"></div>
+                                <div class="form-group"><label>ZIP/Postal Code</label><input type="text" class="form-control" id="senderZip" placeholder="100001"></div>
+                                <div class="form-group"><label>Country <span class="required">*</span></label><select class="form-control" id="senderCountry" required><option value="NG" selected>Nigeria</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CN">China</option><option value="DE">Germany</option><option value="FR">France</option><option value="JP">Japan</option><option value="IN">India</option><option value="BR">Brazil</option><option value="CA">Canada</option></select></div>
+                                <div class="form-group"><label>Phone Number</label><input type="tel" class="form-control" id="senderPhone" placeholder="+234 123 456 7890"></div>
+                                <div class="form-group"><label>Email</label><input type="email" class="form-control" id="senderEmail" placeholder="sender@example.com"></div>
+                            </div>
+                        </div>
+
+                        <!-- Receiver -->
+                        <div class="form-section">
+                            <div class="section-label">📥 Receiver Details</div>
+                            <div class="form-grid">
+                                <div class="form-group full-width"><label>Full Name <span class="required">*</span></label><input type="text" class="form-control" id="receiverName" required placeholder="Jane Smith"></div>
+                                <div class="form-group full-width"><label>Street Address <span class="required">*</span></label><input type="text" class="form-control" id="receiverStreet" required placeholder="456 Oak Avenue"></div>
+                                <div class="form-group"><label>City <span class="required">*</span></label><input type="text" class="form-control" id="receiverCity" required placeholder="New York"></div>
+                                <div class="form-group"><label>State/Province <span class="required">*</span></label><input type="text" class="form-control" id="receiverState" required placeholder="New York"></div>
+                                <div class="form-group"><label>ZIP/Postal Code</label><input type="text" class="form-control" id="receiverZip" placeholder="10001"></div>
+                                <div class="form-group"><label>Country <span class="required">*</span></label><select class="form-control" id="receiverCountry" required><option value="NG">Nigeria</option><option value="US" selected>United States</option><option value="GB">United Kingdom</option><option value="CN">China</option><option value="DE">Germany</option><option value="FR">France</option><option value="JP">Japan</option><option value="IN">India</option><option value="BR">Brazil</option><option value="CA">Canada</option></select></div>
+                                <div class="form-group"><label>Phone Number <span class="required">*</span></label><input type="tel" class="form-control" id="receiverPhone" required placeholder="+1 555 123 4567"></div>
+                                <div class="form-group"><label>Email</label><input type="email" class="form-control" id="receiverEmail" placeholder="receiver@example.com"></div>
+                            </div>
+                        </div>
+
+                        <!-- Shipment Details -->
+                        <div class="form-section">
+                            <div class="section-label">📦 Shipment Details</div>
+                            <div class="form-grid">
+                                <div class="form-group"><label>Package Type <span class="required">*</span></label><select class="form-control" id="packageType" required><option value="">Select Type</option><option value="document">Document/Letter</option><option value="parcel" selected>Parcel/Package</option><option value="express">Express Document</option><option value="freight">Freight/Heavy</option><option value="fragile">Fragile Items</option></select></div>
+                                <div class="form-group"><label>Shipping Method <span class="required">*</span></label><select class="form-control" id="shippingMethod" required onchange="updateServiceType()"><option value="">Select Method</option><option value="standard">Standard Post</option><option value="registered">Registered Mail</option><option value="express" selected>Express (EMS)</option><option value="priority">Priority Mail</option><option value="economy">Economy</option></select></div>
+                                <div class="form-group"><label>Weight (kg)</label><input type="number" class="form-control" id="weight" step="0.1" placeholder="2.5"></div>
+                                <div class="form-group"><label>Dimensions (cm)</label><input type="text" class="form-control" id="dimensions" placeholder="30x20x10"></div>
+                                <div class="form-group"><label>Declared Value</label><input type="text" class="form-control" id="declaredValue" placeholder="$100.00"></div>
+                                <div class="form-group"><label>Insurance</label><select class="form-control" id="insurance"><option value="none">No Insurance</option><option value="basic">Basic Coverage</option><option value="full">Full Coverage</option></select></div>
+                                <div class="form-group full-width"><label>Description/Contents</label><textarea class="form-control" id="contents" placeholder="Brief description of package contents..."></textarea></div>
+                                <div class="form-group full-width"><label>Special Instructions</label><textarea class="form-control" id="instructions" placeholder="Any special handling instructions..."></textarea></div>
+                            </div>
+                        </div>
+
+                        <!-- Tracking Config -->
+                        <div class="form-section">
+                            <div class="section-label">🔢 Tracking Configuration</div>
+                            <div class="form-grid">
+                                <div class="form-group"><label>Service Indicator <span class="required">*</span></label><select class="form-control" id="serviceIndicator" required><option value="E" selected>E - Express (EMS)</option><option value="R">R - Registered Mail</option><option value="C">C - Parcel Post</option><option value="L">L - Letter Post</option><option value="H">H - E-Commerce</option><option value="V">V - Insured Letter</option></select></div>
+                                <div class="form-group"><label>Second Letter</label><select class="form-control" id="secondLetter"><option value="X" selected>X</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="Z">Z</option></select></div>
+                                <div class="form-group"><label>Origin Country Code <span class="required">*</span></label><select class="form-control" id="originCountryCode" required><option value="NG" selected>NG - Nigeria</option><option value="US">US - United States</option><option value="GB">GB - United Kingdom</option><option value="CN">CN - China</option><option value="DE">DE - Germany</option><option value="FR">FR - France</option><option value="JP">JP - Japan</option><option value="IN">IN - India</option></select></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn" style="margin-top: 20px;">🚀 Generate Tracking Number & Create Shipment</button>
+                    </form>
+
+                    <div class="tracking-result" id="createResult" style="display: none;">
+                        <div class="tracking-number-display" id="generatedNumber"></div>
+                        <div class="tracking-meta">
+                            <span class="meta-tag" id="resultService" style="color: #1976d2;"></span>
+                            <span class="meta-tag" id="resultCountry" style="color: #388e3c;"></span>
+                            <span class="meta-tag" id="resultSerial" style="color: #f57c00;"></span>
+                        </div>
+                        <div class="shipment-details" id="shipmentSummary"></div>
+                        <div class="action-buttons">
+                            <button class="btn-icon copy" onclick="copyNumber()">📋 Copy Number</button>
+                            <button class="btn-icon share" onclick="shareShipment()">📤 Share Details</button>
+                            <button class="btn-icon qr" onclick="showQR()">📱 QR Code</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BATCH CREATE -->
+            <section class="content-section" id="batch">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">📦 Batch Shipment Creator</h2></div>
+                    <div class="batch-options">
+                        <div class="option-row"><label>Quantity:</label><input type="range" class="range-input" id="batchQuantity" min="1" max="50" value="5" oninput="document.getElementById('rangeValue').textContent = this.value"><span class="range-value" id="rangeValue">5</span></div>
+                        <div class="form-grid" style="margin-top: 20px;">
+                            <div class="form-group"><label>Default Service</label><select class="form-control" id="batchService"><option value="E" selected>Express (EMS)</option><option value="R">Registered</option><option value="C">Parcel</option><option value="L">Letter</option></select></div>
+                            <div class="form-group"><label>Origin Country</label><select class="form-control" id="batchCountry"><option value="NG" selected>Nigeria</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CN">China</option></select></div>
+                            <div class="form-group"><label>Package Type</label><select class="form-control" id="batchPackageType"><option value="parcel" selected>Parcel</option><option value="document">Document</option><option value="express">Express</option></select></div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="generateBatch()">⚡ Generate Batch Shipments</button>
+                    <div id="batchResults" style="display: none; margin-top: 30px;">
+                        <div class="card-header"><h3 style="color: var(--primary);">Generated Shipments</h3><div><button class="btn-action" onclick="copyAllBatch()" style="width: auto;">📋 Copy All</button><button class="btn-action" onclick="downloadBatchCSV()" style="width: auto;">💾 CSV</button></div></div>
+                        <div class="tracking-list" id="batchList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ALL SHIPMENTS -->
+            <section class="content-section" id="shipments">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">🚚 All Shipments</h2></div>
+                    <div class="search-bar">
+                        <input type="text" class="form-control search-input" id="searchShipments" placeholder="🔍 Search tracking number, name, or address..." oninput="renderShipments()">
+                        <select class="form-control filter-select" id="filterStatus" onchange="renderShipments()"><option value="">All Status</option><option value="active">Active</option><option value="transit">In Transit</option><option value="delivered">Delivered</option></select>
+                        <select class="form-control filter-select" id="filterService" onchange="renderShipments()"><option value="">All Services</option><option value="E">Express</option><option value="R">Registered</option><option value="C">Parcel</option></select>
+                    </div>
+                    <div class="tracking-list" id="shipmentsList"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No shipments yet</div><div class="empty-subtext">Create your first shipment to see it here</div></div></div>
+                </div>
+            </section>
+
+            <!-- TRACKING -->
+            <section class="content-section" id="tracking">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">🔍 Quick Track</h2></div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label>Enter Tracking Number</label>
+                        <div style="display: flex; gap: 10px;"><input type="text" class="form-control" id="trackInput" placeholder="RR123456789NG" style="flex: 1; text-transform: uppercase;"><button class="btn" onclick="quickTrack()" style="width: auto; padding: 14px 30px;">Track</button></div>
+                    </div>
+                    <div id="trackResult" style="display: none;"></div>
+                </div>
+            </section>
+
+            <!-- ANALYTICS -->
+            <section class="content-section" id="analytics">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">📊 Analytics Dashboard</h2></div>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-icon blue">📈</div><div class="stat-info"><h3>This Month</h3><p id="monthlyCount">0</p></div></div>
+                        <div class="stat-card"><div class="stat-icon green">🎯</div><div class="stat-info"><h3>Top Service</h3><p id="topService">-</p></div></div>
+                        <div class="stat-card"><div class="stat-icon orange">🌍</div><div class="stat-info"><h3>Top Route</h3><p id="topRoute">-</p></div></div>
+                        <div class="stat-card"><div class="stat-icon purple">⚡</div><div class="stat-info"><h3>Avg. Weight</h3><p id="avgWeight">-</p></div></div>
+                    </div>
+                    <div style="background: var(--light); border-radius: 16px; padding: 40px; text-align: center; margin-top: 20px;"><div style="font-size: 48px; margin-bottom: 15px;">📊</div><h3 style="color: var(--primary); margin-bottom: 10px;">Detailed Reports</h3><p style="color: var(--gray);">Advanced analytics coming soon</p></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- View Modal -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title">📋 Shipment Details</h3><button class="modal-close" onclick="closeModal('viewModal')">&times;</button></div>
+            <div class="modal-body" id="viewModalBody"></div>
+            <div class="modal-footer"><button class="btn-modal secondary" onclick="closeModal('viewModal')">Close</button><button class="btn-modal primary" onclick="printShipment()">🖨️ Print</button></div>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div class="modal-overlay" id="qrModal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header"><h3 class="modal-title">📱 QR Code</h3><button class="modal-close" onclick="closeModal('qrModal')">&times;</button></div>
+            <div class="modal-body" style="text-align: center;"><div class="qr-placeholder">📱</div><p style="font-family: monospace; font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 10px;" id="qrNumber"></p><p style="color: var(--gray); font-size: 14px;">Scan to track shipment</p></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMessage">Operation successful</span></div>
+
+    <script>
+        // Data
+        let shipments = JSON.parse(localStorage.getItem('upu_shipments')) || [];
+        let currentShipment = null;
+
+        const serviceMap = {
+            'E': { name: 'Express (EMS)', class: 'express' }, 'R': { name: 'Registered Mail', class: 'registered' },
+            'C': { name: 'Parcel Post', class: 'parcel' }, 'L': { name: 'Letter Post', class: 'letter' },
+            'H': { name: 'E-Commerce', class: 'ecommerce' }, 'V': { name: 'Insured Letter', class: 'insured' }
+        };
+
+        const countryMap = {
+            'NG': 'Nigeria', 'US': 'United States', 'GB': 'United Kingdom', 'CN': 'China',
+            'DE': 'Germany', 'FR': 'France', 'JP': 'Japan', 'IN': 'India', 'BR': 'Brazil', 'CA': 'Canada'
+        };
+
+        // MOD 11 Check Digit (Official UPU Standard)
+        function calculateCheckDigit(serial) {
+            const weights = [8, 6, 4, 2, 3, 5, 9, 7];
+            let sum = 0;
+            const paddedSerial = serial.toString().padStart(8, '0');
+            for (let i = 0; i < 8; i++) sum += parseInt(paddedSerial[i]) * weights[i];
+            const remainder = sum % 11;
+            let checkDigit = 11 - remainder;
+            if (checkDigit === 10) checkDigit = 0;
+            if (checkDigit === 11) checkDigit = 5;
+            return checkDigit;
+        }
+
+        function generateSerial() { return Math.floor(Math.random() * 100000000).toString().padStart(8, '0'); }
+
+        function generateTrackingNumber(service1, service2, country) {
+            const serial = generateSerial();
+            const checkDigit = calculateCheckDigit(serial);
+            return service1 + service2 + serial + checkDigit + country;
+        }
+
+        // Login
+        function login() {
+            if (document.getElementById('adminPassword').value === 'UPUadmin2024') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').classList.add('active');
+                updateStats(); renderShipments();
+                showToast('👑 Welcome to UPU Dashboard');
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() { location.reload(); }
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        }
+
+        function showSection(sectionId, navEl) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            if (navEl) navEl.classList.add('active');
+            else document.querySelectorAll('.nav-link').forEach(l => { if (l.getAttribute('onclick').includes(sectionId)) l.classList.add('active'); });
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+            if (sectionId === 'shipments') renderShipments();
+            if (sectionId === 'analytics') updateAnalytics();
+        }
+
+        function updateServiceType() {
+            const map = { 'standard': 'C', 'registered': 'R', 'express': 'E', 'priority': 'E', 'economy': 'C' };
+            const val = document.getElementById('shippingMethod').value;
+            if (map[val]) document.getElementById('serviceIndicator').value = map[val];
+        }
+
+        function createShipment() {
+            const shipment = {
+                id: Date.now(),
+                trackingNumber: generateTrackingNumber(document.getElementById('serviceIndicator').value, document.getElementById('secondLetter').value, document.getElementById('originCountryCode').value),
+                sender: { name: document.getElementById('senderName').value, street: document.getElementById('senderStreet').value, city: document.getElementById('senderCity').value, state: document.getElementById('senderState').value, zip: document.getElementById('senderZip').value, country: document.getElementById('senderCountry').value, phone: document.getElementById('senderPhone').value, email: document.getElementById('senderEmail').value },
+                receiver: { name: document.getElementById('receiverName').value, street: document.getElementById('receiverStreet').value, city: document.getElementById('receiverCity').value, state: document.getElementById('receiverState').value, zip: document.getElementById('receiverZip').value, country: document.getElementById('receiverCountry').value, phone: document.getElementById('receiverPhone').value, email: document.getElementById('receiverEmail').value },
+                shipmentDetails: { packageType: document.getElementById('packageType').value, shippingMethod: document.getElementById('shippingMethod').value, weight: document.getElementById('weight').value, dimensions: document.getElementById('dimensions').value, declaredValue: document.getElementById('declaredValue').value, insurance: document.getElementById('insurance').value, contents: document.getElementById('contents').value, instructions: document.getElementById('instructions').value },
+                service: document.getElementById('serviceIndicator').value, service2: document.getElementById('secondLetter').value, originCountry: document.getElementById('originCountryCode').value, status: 'active', createdAt: new Date().toISOString(),
+                timeline: [{ date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString(), status: 'Shipment created', location: document.getElementById('senderCity').value + ', ' + countryMap[document.getElementById('senderCountry').value] }]
+            };
+            shipments.unshift(shipment); saveData(); currentShipment = shipment;
+            displayCreateResult(shipment); updateStats(); showToast('✅ Shipment created!');
+        }
+
+        function displayCreateResult(s) {
+            document.getElementById('generatedNumber').textContent = s.trackingNumber;
+            document.getElementById('resultService').textContent = '📦 ' + serviceMap[s.service].name;
+            document.getElementById('resultCountry').textContent = '🌍 ' + countryMap[s.originCountry];
+            document.getElementById('resultSerial').textContent = '📝 Serial: ' + s.trackingNumber.substring(2, 10);
+            document.getElementById('shipmentSummary').innerHTML = `
+                <div class="detail-section"><div class="detail-title">📤 From</div><div class="detail-grid"><div class="detail-item full-width"><div class="detail-label">Sender</div><div class="detail-value">${s.sender.name}</div></div><div class="detail-item full-width"><div class="detail-label">Address</div><div class="detail-value">${s.sender.street}<br>${s.sender.city}, ${s.sender.state} ${s.sender.zip}<br>${countryMap[s.sender.country]}</div></div></div></div>
+                <div class="detail-section"><div class="detail-title">📥 To</div><div class="detail-grid"><div class="detail-item full-width"><div class="detail-label">Receiver</div><div class="detail-value">${s.receiver.name}</div></div><div class="detail-item full-width"><div class="detail-label">Address</div><div class="detail-value">${s.receiver.street}<br>${s.receiver.city}, ${s.receiver.state} ${s.receiver.zip}<br>${countryMap[s.receiver.country]}</div></div></div></div>
+                <div class="detail-section"><div class="detail-title">📦 Package Info</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">Type</div><div class="detail-value">${s.shipmentDetails.packageType}</div></div><div class="detail-item"><div class="detail-label">Method</div><div class="detail-value">${s.shipmentDetails.shippingMethod}</div></div><div class="detail-item"><div class="detail-label">Weight</div><div class="detail-value">${s.shipmentDetails.weight || 'N/A'} kg</div></div><div class="detail-item"><div class="detail-label">Value</div><div class="detail-value">${s.shipmentDetails.declaredValue || 'N/A'}</div></div></div></div>`;
+            document.getElementById('createResult').style.display = 'block';
+            document.getElementById('createResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyNumber() { if (currentShipment) { navigator.clipboard.writeText(currentShipment.trackingNumber); showToast('📋 Copied!'); } }
+        function shareShipment() { if (currentShipment) { const text = `Tracking: ${currentShipment.trackingNumber}\nFrom: ${currentShipment.sender.name}\nTo: ${currentShipment.receiver.name}`; navigator.clipboard.writeText(text); showToast('📤 Details copied!'); } }
+        function showQR() { if (currentShipment) { document.getElementById('qrNumber').textContent = currentShipment.trackingNumber; document.getElementById('qrModal').classList.add('show'); } }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+        function generateBatch() {
+            const qty = parseInt(document.getElementById('batchQuantity').value);
+            const service = document.getElementById('batchService').value;
+            const country = document.getElementById('batchCountry').value;
+            const type = document.getElementById('batchPackageType').value;
+            const batch = [];
+            for (let i = 0; i < qty; i++) {
+                const s = { id: Date.now() + i, trackingNumber: generateTrackingNumber(service, 'X', country), sender: { name: 'Batch Sender ' + (i+1), city: 'Batch City', country: country }, receiver: { name: 'Batch Receiver ' + (i+1), city: 'TBD', country: 'TBD' }, shipmentDetails: { packageType: type, shippingMethod: service === 'E' ? 'express' : 'standard' }, service: service, service2: 'X', originCountry: country, status: 'active', createdAt: new Date().toISOString() };
+                batch.push(s); shipments.unshift(s);
+            }
+            saveData(); displayBatchResults(batch); updateStats(); showToast(`✅ Generated ${qty} shipments!`);
+        }
+
+        function displayBatchResults(batch) {
+            document.getElementById('batchList').innerHTML = batch.map(s => `
+                <div class="tracking-item"><div class="tracking-header"><div class="tracking-id">${s.trackingNumber}</div><span class="tracking-status status-active">Active</span></div>
+                <div class="tracking-info-grid"><div class="info-item"><span class="info-label">Service</span><span class="info-value">${serviceMap[s.service].name}</span></div><div class="info-item"><span class="info-label">Origin</span><span class="info-value">${countryMap[s.originCountry]}</span></div><div class="info-item"><span class="info-label">Type</span><span class="info-value">${s.shipmentDetails.packageType}</span></div><div class="info-item"><span class="info-label">Created</span><span class="info-value">${new Date(s.createdAt).toLocaleDateString()}</span></div></div></div>`).join('');
+            document.getElementById('batchResults').style.display = 'block';
+        }
+
+        function copyAllBatch() {
+            navigator.clipboard.writeText(shipments.slice(0, parseInt(document.getElementById('batchQuantity').value)).map(s => s.trackingNumber).join('\n'));
+            showToast('📋 All copied!');
+        }
+
+        function downloadBatchCSV() {
+            const csv = 'Tracking Number,Service,Origin,Type,Created\n' + shipments.slice(0, parseInt(document.getElementById('batchQuantity').value)).map(s => `${s.trackingNumber},${serviceMap[s.service].name},${countryMap[s.originCountry]},${s.shipmentDetails.packageType},${new Date(s.createdAt).toLocaleDateString()}`).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `upu_batch_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+            showToast('💾 CSV downloaded!');
+        }
+
+        function renderShipments() {
+            const list = document.getElementById('shipmentsList');
+            const search = document.getElementById('searchShipments').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+            const serviceFilter = document.getElementById('filterService').value;
+            let filtered = shipments;
+            if (search) filtered = filtered.filter(s => s.trackingNumber.toLowerCase().includes(search) || s.sender.name.toLowerCase().includes(search) || s.receiver.name.toLowerCase().includes(search));
+            if (statusFilter) filtered = filtered.filter(s => s.status === statusFilter);
+            if (serviceFilter) filtered = filtered.filter(s => s.service === serviceFilter);
+            
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No shipments found</div></div>';
+                return;
+            }
+            
+            list.innerHTML = filtered.map(s => `
+                <div class="tracking-item"><div class="tracking-header"><div class="tracking-id">${s.trackingNumber}</div><span class="tracking-status status-${s.status}">${s.status}</span></div>
+                <div class="tracking-route"><span>📤 ${s.sender.city}</span><span class="route-arrow">→</span><span>📥 ${s.receiver.city || 'TBD'}</span></div>
+                <div class="tracking-info-grid"><div class="info-item"><span class="info-label">Service</span><span class="info-value">${serviceMap[s.service].name}</span></div><div class="info-item"><span class="info-label">From</span><span class="info-value">${countryMap[s.sender.country] || s.sender.country}</span></div><div class="info-item"><span class="info-label">To</span><span class="info-value">${countryMap[s.receiver.country] || s.receiver.country || 'TBD'}</span></div><div class="info-item"><span class="info-label">Created</span><span class="info-value">${new Date(s.createdAt).toLocaleDateString()}</span></div></div>
+                <div class="tracking-actions"><button class="btn-small view" onclick="viewShipment(${s.id})">👁 View</button><button class="btn-small edit" onclick="editShipment(${s.id})">✏️ Edit</button><button class="btn-small delete" onclick="deleteShipment(${s.id})">🗑️ Delete</button></div></div>`).join('');
+        }
+
+        function viewShipment(id) {
+            const s = shipments.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('viewModalBody').innerHTML = `
+                <div class="tracking-number-display" style="font-size: 24px; margin-bottom: 20px;">${s.trackingNumber}</div>
+                <div class="detail-section"><div class="detail-title">📤 Sender Information</div><div class="detail-grid"><div class="detail-item full-width"><div class="detail-label">Name</div><div class="detail-value">${s.sender.name}</div></div><div class="detail-item full-width"><div class="detail-label">Address</div><div class="detail-value">${s.sender.street}, ${s.sender.city}, ${s.sender.state} ${s.sender.zip}<br>${countryMap[s.sender.country]}</div></div><div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">${s.sender.phone || 'N/A'}</div></div><div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">${s.sender.email || 'N/A'}</div></div></div></div>
+                <div class="detail-section"><div class="detail-title">📥 Receiver Information</div><div class="detail-grid"><div class="detail-item full-width"><div class="detail-label">Name</div><div class="detail-value">${s.receiver.name}</div></div><div class="detail-item full-width"><div class="detail-label">Address</div><div class="detail-value">${s.receiver.street}, ${s.receiver.city}, ${s.receiver.state} ${s.receiver.zip}<br>${countryMap[s.receiver.country] || s.receiver.country}</div></div><div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">${s.receiver.phone || 'N/A'}</div></div><div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">${s.receiver.email || 'N/A'}</div></div></div></div>
+                <div class="detail-section"><div class="detail-title">📦 Shipment Details</div><div class="detail-grid"><div class="detail-item"><div class="detail-label">Package Type</div><div class="detail-value">${s.shipmentDetails.packageType}</div></div><div class="detail-item"><div class="detail-label">Shipping Method</div><div class="detail-value">${s.shipmentDetails.shippingMethod}</div></div><div class="detail-item"><div class="detail-label">Weight</div><div class="detail-value">${s.shipmentDetails.weight || 'N/A'} kg</div></div><div class="detail-item"><div class="detail-label">Dimensions</div><div class="detail-value">${s.shipmentDetails.dimensions || 'N/A'}</div></div><div class="detail-item"><div class="detail-label">Declared Value</div><div class="detail-value">${s.shipmentDetails.declaredValue || 'N/A'}</div></div><div class="detail-item"><div class="detail-label">Insurance</div><div class="detail-value">${s.shipmentDetails.insurance}</div></div><div class="detail-item full-width"><div class="detail-label">Contents</div><div class="detail-value">${s.shipmentDetails.contents || 'N/A'}</div></div></div></div>
+                <div class="detail-section"><div class="detail-title">📍 Tracking Timeline</div><div class="timeline">${s.timeline.map((t, i) => `<div class="timeline-item ${i === 0 ? 'active' : ''}"><div class="timeline-date">${t.date} ${t.time}</div><div class="timeline-content">${t.status}</div><div class="timeline-location">📍 ${t.location}</div></div>`).join('')}</div></div>`;
+            document.getElementById('viewModal').classList.add('show');
+            currentShipment = s;
+        }
+
+        function editShipment(id) { showToast('✏️ Edit feature coming soon!'); }
+        function deleteShipment(id) { if (confirm('Delete this shipment?')) { shipments = shipments.filter(s => s.id !== id); saveData(); renderShipments(); updateStats(); showToast('🗑️ Deleted!'); } }
+        function printShipment() { window.print(); }
+
+        function quickTrack() {
+            const num = document.getElementById('trackInput').value.toUpperCase().trim();
+            const s = shipments.find(x => x.trackingNumber === num);
+            const result = document.getElementById('trackResult');
+            if (s) {
+                result.innerHTML = `<div class="tracking-result"><div class="tracking-number-display">${s.trackingNumber}</div><div class="tracking-meta"><span class="meta-tag" style="color: #1976d2;">📦 ${serviceMap[s.service].name}</span><span class="meta-tag" style="color: #388e3c;">🌍 ${countryMap[s.originCountry]}</span><span class="meta-tag" style="color: #155724; background: #d4edda;">${s.status}</span></div><div class="shipment-details"><div class="detail-section"><div class="detail-title">📍 Tracking History</div><div class="timeline">${s.timeline.map((t, i) => `<div class="timeline-item ${i === 0 ? 'active' : ''}"><div class="timeline-date">${t.date} ${t.time}</div><div class="timeline-content">${t.status}</div><div class="timeline-location">📍 ${t.location}</div></div>`).join('')}</div></div></div></div>`;
+                result.style.display = 'block';
+            } else {
+                result.innerHTML = `<div class="card" style="text-align: center; padding: 40px;"><div style="font-size: 48px; margin-bottom: 15px;">❌</div><h3 style="color: var(--danger); margin-bottom: 10px;">Not Found</h3><p style="color: var(--gray);">Tracking number ${num} not found in system</p></div>`;
+                result.style.display = 'block';
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = shipments.length;
+            const today = new Date().toDateString();
+            document.getElementById('statToday').textContent = shipments.filter(s => new Date(s.createdAt).toDateString() === today).length;
+            document.getElementById('statTransit').textContent = shipments.filter(s => s.status === 'transit' || s.status === 'active').length;
+        }
+
+        function updateAnalytics() {
+            const now = new Date();
+            const thisMonth = shipments.filter(s => { const d = new Date(s.createdAt); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+            document.getElementById('monthlyCount').textContent = thisMonth.length;
+            const svc = {}; shipments.forEach(s => svc[s.service] = (svc[s.service] || 0) + 1);
+            const topSvc = Object.entries(svc).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('topService').textContent = topSvc ? serviceMap[topSvc[0]].name : '-';
+            const routes = {}; shipments.forEach(s => { const r = `${s.sender.country}-${s.receiver.country}`; routes[r] = (routes[r] || 0) + 1; });
+            const topRoute = Object.entries(routes).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('topRoute').textContent = topRoute ? topRoute[0] : '-';
+            const weights = shipments.filter(s => s.shipmentDetails.weight).map(s => parseFloat(s.shipmentDetails.weight));
+            const avg = weights.length ? (weights.reduce((a, b) => a + b, 0) / weights.length).toFixed(1) : '-';
+            document.getElementById('avgWeight').textContent = avg + (avg !== '-' ? ' kg' : '');
+        }
+
+        function exportData() {
+            const data = { shipments: shipments, export_date: new Date().toISOString(), total: shipments.length };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `upu_backup_${new Date().toISOString().split('T')[0]}.json`; a.click();
+            showToast('💾 Data exported!');
+        }
+
+        function saveData() { localStorage.setItem('upu_shipments', JSON.stringify(shipments)); }
+        function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toastMessage').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+        document.getElementById('adminPassword').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+        window.onload = () => { updateStats(); };
+    </script>
+</body>
+</html>
